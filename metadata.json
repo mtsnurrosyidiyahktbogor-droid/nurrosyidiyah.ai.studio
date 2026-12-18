@@ -1,0 +1,6 @@
+{
+  "name": "Portal Analitik & Akademik — MTsS Nurrosyidiyah",
+  "description": "Dasbor analitik data akademik real-time, visualisasi interaktif, pendukung keputusan, dan alur kerja terpadu MTsS Nurrosyidiyah Kota Bogor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

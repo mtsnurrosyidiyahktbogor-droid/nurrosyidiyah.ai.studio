@@ -1,0 +1,679 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Pengguna dengan hak istimewa administrator madrasah.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["uid", "email", "nama", "createdAt", "createdBy"]
+    },
+    "StaffUser": {
+      "title": "StaffUser",
+      "description": "Akun Google GTK & TU yang disetujui Operator untuk mengakses data internal madrasah.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "peran": {
+          "type": "string",
+          "enum": ["Kepala Madrasah", "Operator", "Guru", "Tata Usaha"],
+          "maxLength": 30
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "nama", "peran", "active", "createdAt", "updatedAt"]
+    },
+    "ProfilPimpinan": {
+      "title": "ProfilPimpinan",
+      "description": "Profil resmi Kepala Madrasah dan nomor SK baku untuk portal publik serta persuratan.",
+      "type": "object",
+      "properties": {
+        "namaKamad": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "nipKamad": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "noSKDefault": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "tglSKDefault": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "fotoKamadUrl": {
+          "type": "string",
+          "maxLength": 350000,
+          "description": "Path lokal, URL HTTPS, atau Data URL JPEG terkompresi foto Kepala Madrasah."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["namaKamad", "nipKamad", "noSKDefault", "tglSKDefault", "updatedAt"]
+    },
+    "RingkasanPublik": {
+      "title": "RingkasanPublik",
+      "description": "Statistik agregat non-PII yang aman ditampilkan pada halaman depan portal publik.",
+      "type": "object",
+      "properties": {
+        "totalSiswaAktif": { "type": "number" },
+        "persenKehadiran": { "type": "number" },
+        "totalPPDB": { "type": "number" },
+        "ppdbDiterima": { "type": "number" },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["totalSiswaAktif", "persenKehadiran", "totalPPDB", "ppdbDiterima", "updatedAt"]
+    },
+    "SeedMeta": {
+      "title": "SeedMeta",
+      "description": "Penanda sinkronisasi awal agar seed data madrasah hanya dijalankan satu kali.",
+      "type": "object",
+      "properties": {
+        "seededBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "number"
+        },
+        "seededAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["seededBy", "version", "seededAt"]
+    },
+    "AkunGTK": {
+      "title": "AkunGTK",
+      "description": "Akun internal Portal GTK & TU dengan hash PBKDF2-SHA256 (tanpa kata sandi teks biasa).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "peran": {
+          "type": "string",
+          "enum": ["Kepala Madrasah", "Operator", "Guru", "Tata Usaha"],
+          "maxLength": 30
+        },
+        "user": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "passwordHash": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 256,
+          "pattern": "^pbkdf2\\$"
+        },
+        "passwordUpdatedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "isDefaultPassword": {
+          "type": "boolean"
+        },
+        "mustChangePassword": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "nama", "peran", "user", "passwordHash", "isDefaultPassword", "mustChangePassword", "updatedAt"]
+    },
+    "ItemPengumumanPortal": {
+      "title": "ItemPengumumanPortal",
+      "description": "Publikasi kabar madrasah, pengumuman resmi, surat edaran, prestasi, dan agenda beserta lampiran foto.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kategori": {
+          "type": "string",
+          "enum": ["Pengumuman", "Surat Edaran", "Prestasi", "Agenda"],
+          "maxLength": 30
+        },
+        "judul": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "nomorSurat": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "tanggal": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "ringkasan": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 8000
+        },
+        "penulis": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "sorotan": {
+          "type": "boolean"
+        },
+        "fotoUrls": {
+          "type": "array",
+          "description": "Maksimal 6 URL atau Data URL foto terkompresi."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "kategori", "judul", "tanggal", "ringkasan", "detail", "penulis", "sorotan", "fotoUrls", "createdAt", "updatedAt"]
+    },
+    "PendaftarPPDB": {
+      "title": "PendaftarPPDB",
+      "description": "Data calon peserta didik baru PPDB Online (mengandung PII sehingga baca/ubah hanya untuk staf madrasah).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "noReg": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tanggal": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "jalur": {
+          "type": "string",
+          "enum": ["Reguler", "Prestasi", "Tahfidz", "Afirmasi"],
+          "maxLength": 20
+        },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nisn": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "nik": { "type": "string", "maxLength": 24 },
+        "jk": { "type": "string", "enum": ["L", "P"], "maxLength": 1 },
+        "ttl": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "asal": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ayah": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ibu": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "hp": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "alamat": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "berkas": { "type": "array", "description": "Daftar kelengkapan berkas (maks 10 item)." },
+        "status": {
+          "type": "string",
+          "enum": ["Menunggu", "Diterima", "Perbaikan", "Ditolak"],
+          "maxLength": 20
+        },
+        "noSK": { "type": "string", "maxLength": 80 },
+        "targetKelas": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "migrated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "noReg", "tanggal", "jalur", "nama", "nisn", "nik", "jk", "ttl", "asal", "ayah", "ibu", "hp", "alamat", "berkas", "status", "noSK", "targetKelas", "migrated", "createdAt", "updatedAt"]
+    },
+    "PpdbPublicStatus": {
+      "title": "PpdbPublicStatus",
+      "description": "Status seleksi PPDB non-PII yang diakses berdasarkan nomor registrasi tunggal.",
+      "type": "object",
+      "properties": {
+        "noReg": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ppdbId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "jalur": {
+          "type": "string",
+          "enum": ["Reguler", "Prestasi", "Tahfidz", "Afirmasi"],
+          "maxLength": 20
+        },
+        "asal": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tanggal": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "status": {
+          "type": "string",
+          "enum": ["Menunggu", "Diterima", "Perbaikan", "Ditolak"],
+          "maxLength": 20
+        },
+        "targetKelas": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["noReg", "ppdbId", "nama", "jalur", "asal", "tanggal", "status", "targetKelas", "updatedAt"]
+    },
+    "Siswa": {
+      "title": "Siswa",
+      "description": "Rekord Buku Induk Siswa MTsS Nurrosyidiyah.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nis": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "nisn": { "type": "string", "maxLength": 20 },
+        "nik": { "type": "string", "maxLength": 24 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "jk": { "type": "string", "enum": ["L", "P"], "maxLength": 1 },
+        "ttl": { "type": "string", "maxLength": 100 },
+        "kelas": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Aktif", "Mutasi", "Lulus"], "maxLength": 20 },
+        "noSK": { "type": "string", "maxLength": 80 },
+        "asal": { "type": "string", "maxLength": 120 },
+        "ayah": { "type": "string", "maxLength": 120 },
+        "ibu": { "type": "string", "maxLength": 120 },
+        "hp": { "type": "string", "maxLength": 25 },
+        "alamat": { "type": "string", "maxLength": 300 },
+        "rataNilai": { "type": "number" },
+        "kehadiranPersen": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nis", "nisn", "nik", "nama", "jk", "ttl", "kelas", "status", "noSK", "asal", "ayah", "ibu", "hp", "alamat", "updatedAt"]
+    },
+    "DataGuruLengkap": {
+      "title": "DataGuruLengkap",
+      "description": "Data kepegawaian Guru & Tata Usaha madrasah beserta daftar berkas.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nuptk": { "type": "string", "maxLength": 32 },
+        "nip": { "type": "string", "maxLength": 32 },
+        "nik": { "type": "string", "maxLength": 24 },
+        "jk": { "type": "string", "enum": ["L", "P"], "maxLength": 1 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nama", "nuptk", "nip", "nik", "jk", "updatedAt"]
+    },
+    "RiwayatGuruNonaktif": {
+      "title": "RiwayatGuruNonaktif",
+      "description": "Arsip riwayat guru dan tenaga kependidikan nonaktif.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guruIdAsal": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "alasanNonaktif": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "guruIdAsal", "nama", "alasanNonaktif", "updatedAt"]
+    },
+    "JurnalMengajar": {
+      "title": "JurnalMengajar",
+      "description": "Catatan jurnal mengajar harian berbasis Kurikulum Panca Cinta.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tanggal": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "jam": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "guru": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mapel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "kelas": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "materi": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "pancaCinta": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "hadir": { "type": "number" },
+        "sakit": { "type": "number" },
+        "izin": { "type": "number" },
+        "alpa": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tanggal", "jam", "guru", "mapel", "kelas", "materi", "pancaCinta", "hadir", "sakit", "izin", "alpa", "updatedAt"]
+    },
+    "ArsipSurat": {
+      "title": "ArsipSurat",
+      "description": "Arsip E-Surat resmi Tata Usaha madrasah.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nomor": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "jenis": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "keperluan": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "tanggal": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nomor", "jenis", "nama", "keperluan", "tanggal", "updatedAt"]
+    },
+    "CapaianMapel": {
+      "title": "CapaianMapel",
+      "description": "Data capaian mata pelajaran dan status sinkronisasi RDM Kemenag.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mapel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "tingkat": { "type": "string", "enum": ["VII", "VIII", "IX"], "maxLength": 5 },
+        "kkm": { "type": "number" },
+        "rataRata": { "type": "number" },
+        "tuntasPersen": { "type": "number" },
+        "sinkronRDM": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "mapel", "tingkat", "kkm", "rataRata", "tuntasPersen", "sinkronRDM", "updatedAt"]
+    },
+    "SoalCBT": {
+      "title": "SoalCBT",
+      "description": "Butir soal Bank Soal CBT madrasah.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kode": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "mapel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "pertanyaan": { "type": "string", "minLength": 3, "maxLength": 4000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kode", "mapel", "pertanyaan", "updatedAt"]
+    },
+    "PaketUjianCBT": {
+      "title": "PaketUjianCBT",
+      "description": "Paket ujian digital AM/PTS/PAS.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kodeToken": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "judul": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["Aktif", "Terjadwal", "Selesai"], "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kodeToken", "judul", "status", "updatedAt"]
+    },
+    "HasilUjianCBT": {
+      "title": "HasilUjianCBT",
+      "description": "Rekap nilai hasil ujian CBT peserta didik.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paketId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "namaPeserta": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "skorAkhir": { "type": "number" },
+        "statusSinkronRDM": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "paketId", "namaPeserta", "skorAkhir", "statusSinkronRDM", "updatedAt"]
+    },
+    "ModulAjarPancaCinta": {
+      "title": "ModulAjarPancaCinta",
+      "description": "Perangkat Modul Ajar terintegrasi Kurikulum Panca Cinta.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kode": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "judul": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "mapel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "statusSupervisi": {
+          "type": "string",
+          "enum": ["Terverifikasi", "Menunggu Telaah", "Perlu Revisi"],
+          "maxLength": 30
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kode", "judul", "mapel", "statusSupervisi", "updatedAt"]
+    },
+    "AtpItem": {
+      "title": "AtpItem",
+      "description": "Alur Tujuan Pembelajaran Fase D.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kodeTP": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "mapel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "rumusanTP": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kodeTP", "mapel", "rumusanTP", "updatedAt"]
+    },
+    "ProtaItem": {
+      "title": "ProtaItem",
+      "description": "Program Tahunan madrasah.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mapel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "pokokMateri": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "mapel", "pokokMateri", "updatedAt"]
+    },
+    "PromesItem": {
+      "title": "PromesItem",
+      "description": "Program Semester madrasah.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mapel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "temaMateri": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "mapel", "temaMateri", "updatedAt"]
+    },
+    "SupervisiAkademikRecord": {
+      "title": "SupervisiAkademikRecord",
+      "description": "Hasil telaah supervisi akademik perangkat ajar oleh Kepala Madrasah.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "modulId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "judulModul": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "nilaiAkhirPersen": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "modulId", "judulModul", "nilaiAkhirPersen", "updatedAt"]
+    },
+    "LogAudit": {
+      "title": "LogAudit",
+      "description": "Catatan jejak aktivitas sistem madrasah yang bersifat append-only.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "waktu": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "aktor": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "peran": {
+          "type": "string",
+          "enum": ["Kepala Madrasah", "Operator", "Guru", "Tata Usaha"],
+          "maxLength": 30
+        },
+        "aksi": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "sumber": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["Berhasil", "Peringatan"], "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "waktu", "aktor", "peran", "aksi", "sumber", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar administrator Google Auth madrasah yang dikelola admin utama."
+    },
+    "/staffUsers/{uid}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Daftar staf GTK/TU terverifikasi Google Auth yang diizinkan mengelola data internal."
+    },
+    "/portalSettings/profilPimpinan": {
+      "schema": { "$ref": "#/entities/ProfilPimpinan" },
+      "description": "Profil pimpinan dan foto Kepala Madrasah untuk portal publik & surat."
+    },
+    "/portalSettings/ringkasanPublik": {
+      "schema": { "$ref": "#/entities/RingkasanPublik" },
+      "description": "Statistik ringkas non-PII untuk halaman publik."
+    },
+    "/portalSettings/seedMeta": {
+      "schema": { "$ref": "#/entities/SeedMeta" },
+      "description": "Penanda bahwa data awal portal telah diunggah ke cloud."
+    },
+    "/akunGTK/{akunId}": {
+      "schema": { "$ref": "#/entities/AkunGTK" },
+      "description": "Akun Portal GTK & TU dengan hash kata sandi."
+    },
+    "/pengumumanPortal/{pengumumanId}": {
+      "schema": { "$ref": "#/entities/ItemPengumumanPortal" },
+      "description": "Kabar, pengumuman, surat edaran, prestasi, dan agenda portal publik."
+    },
+    "/ppdb/{ppdbId}": {
+      "schema": { "$ref": "#/entities/PendaftarPPDB" },
+      "description": "Data lengkap pendaftar PPDB Online (PII hanya dapat dibaca staf terverifikasi)."
+    },
+    "/ppdbPublicStatus/{noReg}": {
+      "schema": { "$ref": "#/entities/PpdbPublicStatus" },
+      "description": "Lookup status seleksi PPDB non-PII berdasarkan nomor registrasi."
+    },
+    "/siswa/{siswaId}": {
+      "schema": { "$ref": "#/entities/Siswa" },
+      "description": "Buku Induk Siswa aktif, mutasi, dan lulus."
+    },
+    "/dataGuru/{guruId}": {
+      "schema": { "$ref": "#/entities/DataGuruLengkap" },
+      "description": "Direktori dan kelengkapan berkas Guru & TU."
+    },
+    "/riwayatGuru/{historyId}": {
+      "schema": { "$ref": "#/entities/RiwayatGuruNonaktif" },
+      "description": "Riwayat guru nonaktif."
+    },
+    "/jurnal/{jurnalId}": {
+      "schema": { "$ref": "#/entities/JurnalMengajar" },
+      "description": "Jurnal mengajar guru harian."
+    },
+    "/surat/{suratId}": {
+      "schema": { "$ref": "#/entities/ArsipSurat" },
+      "description": "Arsip E-Surat TU."
+    },
+    "/mapel/{mapelId}": {
+      "schema": { "$ref": "#/entities/CapaianMapel" },
+      "description": "Capaian mata pelajaran RDM."
+    },
+    "/soalCBT/{soalId}": {
+      "schema": { "$ref": "#/entities/SoalCBT" },
+      "description": "Bank soal CBT."
+    },
+    "/paketCBT/{paketId}": {
+      "schema": { "$ref": "#/entities/PaketUjianCBT" },
+      "description": "Paket ujian CBT."
+    },
+    "/hasilCBT/{hasilId}": {
+      "schema": { "$ref": "#/entities/HasilUjianCBT" },
+      "description": "Hasil ujian CBT."
+    },
+    "/modulAjar/{modulId}": {
+      "schema": { "$ref": "#/entities/ModulAjarPancaCinta" },
+      "description": "Modul ajar Panca Cinta."
+    },
+    "/atp/{atpId}": {
+      "schema": { "$ref": "#/entities/AtpItem" },
+      "description": "Alur Tujuan Pembelajaran."
+    },
+    "/prota/{protaId}": {
+      "schema": { "$ref": "#/entities/ProtaItem" },
+      "description": "Program Tahunan."
+    },
+    "/promes/{promesId}": {
+      "schema": { "$ref": "#/entities/PromesItem" },
+      "description": "Program Semester."
+    },
+    "/supervisi/{supervisiId}": {
+      "schema": { "$ref": "#/entities/SupervisiAkademikRecord" },
+      "description": "Catatan supervisi akademik."
+    },
+    "/auditLogs/{auditId}": {
+      "schema": { "$ref": "#/entities/LogAudit" },
+      "description": "Log audit operasional internal."
+    }
+  }
+}
